@@ -1,0 +1,20 @@
+{
+  "name": "bot-whatsapp-mil",
+  "version": "1.0.0",
+  "description": "Bot WhatsApp de vérification de désinformation — UNESCO Youth Hackathon 2026",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.1",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}

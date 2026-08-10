@@ -1,0 +1,32 @@
+{
+  "_comment": "PLACEHOLDER — ces 3 entrées sont des exemples fictifs pour valider le format. À remplacer par les 15-20 hoax réels collectés par l'équipe (voir cahier des charges, section 8). Chaque entrée doit être remplacée ou complétée avant la démo.",
+  "hoaxes": [
+    {
+      "id": "placeholder-001",
+      "placeholder": true,
+      "keywords": ["eau chaude citron", "guérit le cancer", "médecins cachent"],
+      "score": "rouge",
+      "techniques": ["Fausse promesse miracle", "Appel à la méfiance envers les institutions"],
+      "lecon": "Une solution présentée comme miracle et cachée par « les médecins » est presque toujours un signal d'alerte.",
+      "detail": "Ce message reprend un schéma classique de désinformation santé : une astuce simple présentée comme un remède universel, accompagnée de l'idée que des professionnels la « cacheraient ». Aucune source scientifique sérieuse n'est citée. Avant de croire ou de transférer ce type de message, cherche si des organismes de santé reconnus (OMS, ministère de la santé) en parlent."
+    },
+    {
+      "id": "placeholder-002",
+      "placeholder": true,
+      "keywords": ["whatsapp va devenir payant", "transférez ce message", "10 amis"],
+      "score": "rouge",
+      "techniques": ["Fausse urgence", "Chaîne de transfert auto-entretenue"],
+      "lecon": "Aucune application ne devient payante parce qu'un message circule — c'est un classique des chaînes virales sans source.",
+      "detail": "Ce canular existe sous des formes similaires depuis des années (Facebook, WhatsApp, etc.). Il exploite la peur de perdre un service gratuit pour inciter au transfert massif, ce qui lui donne une apparence de crédibilité par répétition. Une vraie annonce de WhatsApp passerait par une notification officielle dans l'app, jamais par un message à faire suivre."
+    },
+    {
+      "id": "placeholder-003",
+      "placeholder": true,
+      "keywords": ["gagné un iphone", "cliquez ici pour réclamer", "offre limitée 24h"],
+      "score": "rouge",
+      "techniques": ["Appât au gain", "Urgence artificielle"],
+      "lecon": "Un cadeau que tu n'as jamais demandé, avec un lien à cliquer en urgence, est presque toujours une tentative de phishing.",
+      "detail": "Ce type de message combine deux leviers de manipulation : la surprise d'un gain inattendu et la pression du temps limité, pour empêcher la réflexion. Le lien mène généralement vers un site qui collecte des données personnelles ou bancaires. Aucune entreprise sérieuse ne fait gagner un produit à quelqu'un qui n'a participé à aucun concours."
+    }
+  ]
+}

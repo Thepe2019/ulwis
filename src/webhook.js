@@ -1,0 +1,117 @@
+const express = require('express');
+const { analyzeMessage } = require('./analyzer');
+const { appendAnalysisLog } = require('./privacyLog');
+const { sendWhatsAppMessage } = require('./whatsappClient');
+const {
+  formatShortReply,
+  formatDetailReply,
+  formatNoRecentAnalysisReply,
+  formatErrorReply,
+} = require('./responseFormatter');
+
+const router = express.Router();
+
+// Cache en mémoire pour l'option "?" (dernière analyse par numéro expéditeur).
+// Volontairement non persisté : si le process redémarre (fréquent sur free tier),
+// le cache est vidé, ce qui est acceptable pour une démo et évite d'introduire une DB.
+const lastAnalysisByPhone = new Map();
+const CACHE_TTL_MS = 10 * 60 * 1000;
+
+function getCachedAnalysis(phoneNumber) {
+  const cached = lastAnalysisByPhone.get(phoneNumber);
+  if (!cached) return null;
+
+  if (Date.now() - cached.timestamp > CACHE_TTL_MS) {
+    lastAnalysisByPhone.delete(phoneNumber);
+    return null;
+  }
+
+  return cached.result;
+}
+
+function setCachedAnalysis(phoneNumber, result) {
+  lastAnalysisByPhone.set(phoneNumber, { result, timestamp: Date.now() });
+}
+
+// Meta appelle cette route une seule fois, au moment où on enregistre l'URL du
+// webhook dans la console développeur, pour vérifier qu'on en est bien propriétaire.
+router.get('/whatsapp', (req, res) => {
+  const mode = req.query['hub.mode'];
+  const token = req.query['hub.verify_token'];
+  const challenge = req.query['hub.challenge'];
+
+  if (mode === 'subscribe' && token === process.env.WHATSAPP_VERIFY_TOKEN) {
+    res.status(200).send(challenge);
+  } else {
+    console.error('[webhook] Échec de la vérification du webhook (verify_token invalide).');
+    res.sendStatus(403);
+  }
+});
+
+// Structure d'un événement entrant Meta :
+// { entry: [{ changes: [{ value: { messages: [{ from, type, text: { body } }] } }] }] }
+// D'autres événements (accusés de lecture, messages non-texte) passent par la même
+// route : on les ignore silencieusement plutôt que de planter dessus.
+function extractIncomingTextMessage(body) {
+  const message = body?.entry?.[0]?.changes?.[0]?.value?.messages?.[0];
+
+  if (!message || message.type !== 'text' || !message.from) {
+    return null;
+  }
+
+  return {
+    from: message.from,
+    text: (message.text?.body || '').trim(),
+  };
+}
+
+router.post('/whatsapp', async (req, res) => {
+  const incoming = extractIncomingTextMessage(req.body);
+
+  if (!incoming) {
+    // Pas un message texte entrant (statut de livraison, image, audio, etc.) :
+    // rien à traiter, mais on accuse quand même réception pour éviter les retries Meta.
+    res.sendStatus(200);
+    return;
+  }
+
+  const { from, text } = incoming;
+
+  if (!text) {
+    await trySend(from, 'Transfère-moi le message que tu veux vérifier.', res);
+    return;
+  }
+
+  try {
+    if (text === '?') {
+      const cached = getCachedAnalysis(from);
+      await sendWhatsAppMessage(from, cached ? formatDetailReply(cached) : formatNoRecentAnalysisReply());
+      res.sendStatus(200);
+      return;
+    }
+
+    const result = await analyzeMessage(text);
+    setCachedAnalysis(from, result);
+    // Ne bloque pas la réponse à l'utilisateur sur l'écriture du log (non critique).
+    appendAnalysisLog(from, result.score);
+
+    await sendWhatsAppMessage(from, formatShortReply(result));
+    res.sendStatus(200);
+  } catch (error) {
+    console.error('[webhook] Erreur lors de l\'analyse du message :', error);
+    await trySend(from, formatErrorReply(), res);
+  }
+});
+
+// Envoie un message et répond 200 à Meta dans tous les cas — si l'envoi WhatsApp
+// échoue aussi, on le logge mais on n'y peut plus rien pour cette requête.
+async function trySend(to, text, res) {
+  try {
+    await sendWhatsAppMessage(to, text);
+  } catch (sendError) {
+    console.error('[webhook] Échec de l\'envoi du message WhatsApp :', sendError);
+  }
+  res.sendStatus(200);
+}
+
+module.exports = router;
