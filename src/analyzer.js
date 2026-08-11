@@ -3,7 +3,9 @@ const path = require('path');
 const Anthropic = require('@anthropic-ai/sdk');
 
 const HOAX_DB_PATH = path.join(__dirname, '..', 'data', 'hoax-locaux.json');
-const VALID_SCORES = ['vert', 'orange', 'rouge'];
+// Jamais de simple vrai/faux : "arnaque" est distinct de "rouge" (désinformation)
+// car elle appelle des actions de sécurité différentes (ne pas cliquer, ne pas payer...).
+const VALID_SCORES = ['vert', 'orange', 'rouge', 'arnaque'];
 
 let anthropicClient = null;
 function getAnthropicClient() {
@@ -52,6 +54,8 @@ function matchLocalHoax(messageText) {
         techniques: hoax.techniques,
         lecon: hoax.lecon,
         detail: hoax.detail,
+        actions: hoax.actions || [],
+        quiz: hoax.quiz || null,
         source: 'local',
       };
     }
@@ -63,7 +67,7 @@ function matchLocalHoax(messageText) {
 const ANALYSIS_TOOL = {
   name: 'submit_analysis',
   description:
-    "Soumet le résultat structuré de l'analyse d'un message pour détecter de la désinformation.",
+    "Soumet le résultat structuré de l'analyse d'un message pour détecter de la désinformation ou une arnaque.",
   input_schema: {
     type: 'object',
     properties: {
@@ -71,15 +75,18 @@ const ANALYSIS_TOOL = {
         type: 'string',
         enum: VALID_SCORES,
         description:
-          'vert = fiable ou sans signal de manipulation, orange = doute/à vérifier, rouge = désinformation probable',
+          "vert = fiable ou sans signal de manipulation, orange = douteux/invérifiable en l'état, " +
+          'rouge = désinformation probable (fausse info, canular, contexte trompeur), ' +
+          "arnaque = tentative d'escroquerie/phishing (vise à voler de l'argent ou des données)",
       },
       techniques: {
         type: 'array',
         items: { type: 'string' },
-        minItems: 1,
+        minItems: 0,
         maxItems: 2,
         description:
-          "1 à 2 techniques de manipulation détectées, nommées simplement (ex: \"Urgence artificielle\", \"Fausse source\")",
+          '0 à 2 techniques de manipulation détectées, nommées simplement, en français courant ' +
+          '(ex: "Urgence artificielle", "Fausse autorité", "Appât au gain"). Liste vide si score vert.',
       },
       lecon: {
         type: 'string',
@@ -89,22 +96,69 @@ const ANALYSIS_TOOL = {
       detail: {
         type: 'string',
         description:
-          "2 à 4 phrases qui expliquent le raisonnement, affichées seulement si l'utilisateur demande plus de détails.",
+          '2 à 4 phrases qui expliquent le raisonnement. Se termine toujours par UNE méthode ' +
+          "générique et actionnable que l'utilisateur peut appliquer lui-même pour vérifier " +
+          '(jamais de nom de source, organisme ou URL précis inventé).',
+      },
+      actions: {
+        type: 'array',
+        items: { type: 'string' },
+        minItems: 0,
+        maxItems: 3,
+        description:
+          'Uniquement pour score rouge ou arnaque : 1 à 3 consignes de sécurité très courtes ' +
+          '("Ne clique pas sur le lien", "Ne transfère pas ce message", ' +
+          '"Ne communique jamais tes informations bancaires"). Liste vide pour vert/orange.',
+      },
+      quiz: {
+        type: 'object',
+        description:
+          "Mini-quiz à choix multiples pour entraîner l'utilisateur à repérer seul ce type de " +
+          'signal — toujours généré, même pour un score vert (dans ce cas sur un signal ' +
+          "d'alerte général de désinformation plutôt que sur ce message précis).",
+        properties: {
+          question: { type: 'string', description: 'Question courte et concrète.' },
+          options: {
+            type: 'array',
+            items: { type: 'string' },
+            minItems: 4,
+            maxItems: 4,
+            description: '4 options de réponse courtes.',
+          },
+          correctIndex: {
+            type: 'integer',
+            minimum: 0,
+            maximum: 3,
+            description: "Index (0 à 3) de la bonne réponse dans 'options'.",
+          },
+          explanation: {
+            type: 'string',
+            description: 'Une phrase expliquant pourquoi, dans un ton encourageant.',
+          },
+        },
+        required: ['question', 'options', 'correctIndex', 'explanation'],
       },
     },
-    required: ['score', 'techniques', 'lecon', 'detail'],
+    required: ['score', 'techniques', 'lecon', 'detail', 'actions', 'quiz'],
   },
 };
 
 const SYSTEM_PROMPT = `Tu es un assistant d'éducation aux médias intégré à un bot WhatsApp destiné à de jeunes adultes sans formation particulière en vérification de l'information.
 
-Un utilisateur transfère un message qu'il a reçu et veut savoir s'il doit s'en méfier. Analyse le texte fourni et appelle l'outil submit_analysis avec :
-- un score de fiabilité (vert/orange/rouge)
-- 1 à 2 techniques de manipulation identifiées, nommées simplement, sans jargon
-- une micro-leçon d'une phrase, formulée pour que l'utilisateur puisse la retenir et l'appliquer seul la prochaine fois
-- un détail de 2 à 4 phrases pour approfondir si demandé
+Un utilisateur transfère un message qu'il a reçu et veut savoir s'il doit s'en méfier. Analyse le texte fourni et appelle l'outil submit_analysis.
 
-Contraintes de ton : jamais condescendant, jamais moralisateur, jamais alarmiste. L'utilisateur ne doit pas se sentir jugé s'il a cru au message. Si le message est manifestement neutre ou factuel (pas d'intention manipulatoire décelable), donne un score vert et dis-le simplement plutôt que d'inventer des techniques.`;
+Échelle de score (jamais de simple vrai/faux — la réalité est plus nuancée) :
+- vert : fiable, ou factuel, aucune manipulation décelable
+- orange : douteux ou invérifiable en l'état, mérite une vérification
+- rouge : désinformation probable (fausse information, canular, contexte trompeur, contenu ancien présenté comme récent...)
+- arnaque : tentative d'escroquerie/phishing (vise à voler de l'argent, des données personnelles ou bancaires, ou pousse vers un lien suspect)
+
+Règles strictes :
+1. N'invente jamais de nom de source, d'organisme officiel ou d'URL précis que tu ne peux pas vérifier réellement — c'est plus dangereux que de ne rien citer. Dans "detail", termine plutôt par une méthode générique que l'utilisateur peut appliquer lui-même (chercher les mots-clés sur un site d'actualité reconnu, consulter le site officiel de l'organisme mentionné...).
+2. Jamais de score chiffré ni de pourcentage de confiance — reste sur l'échelle vert/orange/rouge/arnaque.
+3. Pour rouge et arnaque uniquement : remplis "actions" avec des consignes de sécurité concrètes et courtes. Liste vide sinon.
+4. Génère toujours un mini-quiz à choix multiples qui aide l'utilisateur à s'entraîner à repérer seul ce type de signal — même pour un score vert (quiz sur un signal d'alerte général dans ce cas).
+5. Ton : jamais condescendant, jamais moralisateur, jamais alarmiste. L'utilisateur ne doit pas se sentir jugé s'il a cru au message. Philosophie du projet : on ne demande pas à l'utilisateur de nous faire confiance, on l'aide à devenir capable de vérifier lui-même.`;
 
 async function analyzeWithClaude(messageText) {
   const client = getAnthropicClient();
@@ -137,20 +191,43 @@ async function analyzeWithClaude(messageText) {
   if (!VALID_SCORES.includes(result.score)) {
     throw new Error(`Score invalide retourné par Claude : ${result.score}`);
   }
-  if (!Array.isArray(result.techniques) || result.techniques.length === 0) {
+  if (!Array.isArray(result.techniques)) {
     throw new Error('Techniques manquantes ou invalides dans la réponse de Claude.');
   }
   if (!result.lecon || !result.detail) {
     throw new Error('Leçon ou détail manquant dans la réponse de Claude.');
   }
 
+  const quiz = validateQuiz(result.quiz);
+
   return {
     score: result.score,
     techniques: result.techniques.slice(0, 2),
     lecon: result.lecon,
     detail: result.detail,
+    actions: Array.isArray(result.actions) ? result.actions.slice(0, 3) : [],
+    quiz,
     source: 'claude',
   };
+}
+
+// Un quiz malformé ne doit jamais faire planter toute l'analyse : on le rejette
+// silencieusement (log + null) plutôt que de bloquer la réponse principale à l'utilisateur.
+function validateQuiz(quiz) {
+  if (
+    !quiz ||
+    typeof quiz.question !== 'string' ||
+    !Array.isArray(quiz.options) ||
+    quiz.options.length !== 4 ||
+    !Number.isInteger(quiz.correctIndex) ||
+    quiz.correctIndex < 0 ||
+    quiz.correctIndex > 3 ||
+    typeof quiz.explanation !== 'string'
+  ) {
+    console.error('[analyzer] Quiz malformé retourné par Claude, ignoré :', quiz);
+    return null;
+  }
+  return quiz;
 }
 
 // Point d'entrée principal : vérifie d'abord la base locale (rapide, gratuit),

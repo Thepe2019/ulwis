@@ -1,0 +1,17 @@
+name: Keep Render service awake
+
+# Le free tier Render met le service en veille après ~15 min d'inactivité, avec un
+# réveil pouvant prendre jusqu'à 50s. Ce ping régulier évite ce délai pendant la démo.
+# GitHub peut retarder les crons sous charge — ce n'est pas une garantie à 100%,
+# mais suffisant pour maintenir le service globalement actif.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping /health
+        run: curl -sf https://ulwis.onrender.com/health || echo "Ping failed (non-fatal)"

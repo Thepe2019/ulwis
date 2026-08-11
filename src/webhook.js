@@ -6,18 +6,22 @@ const {
   formatShortReply,
   formatDetailReply,
   formatNoRecentAnalysisReply,
+  formatNoQuizAvailable,
+  formatQuizQuestion,
+  formatQuizFeedback,
   formatErrorReply,
 } = require('./responseFormatter');
 
 const router = express.Router();
 
-// Cache en mémoire pour l'option "?" (dernière analyse par numéro expéditeur).
-// Volontairement non persisté : si le process redémarre (fréquent sur free tier),
-// le cache est vidé, ce qui est acceptable pour une démo et évite d'introduire une DB.
+// Cache en mémoire pour "?" et "quiz" (dernière analyse par numéro expéditeur, plus
+// un drapeau "en attente d'une réponse au quiz"). Volontairement non persisté : si le
+// process redémarre (fréquent sur free tier), le cache est vidé — acceptable pour une
+// démo et évite d'introduire une DB.
 const lastAnalysisByPhone = new Map();
 const CACHE_TTL_MS = 10 * 60 * 1000;
 
-function getCachedAnalysis(phoneNumber) {
+function getCachedEntry(phoneNumber) {
   const cached = lastAnalysisByPhone.get(phoneNumber);
   if (!cached) return null;
 
@@ -26,12 +30,21 @@ function getCachedAnalysis(phoneNumber) {
     return null;
   }
 
-  return cached.result;
+  return cached;
 }
 
 function setCachedAnalysis(phoneNumber, result) {
-  lastAnalysisByPhone.set(phoneNumber, { result, timestamp: Date.now() });
+  lastAnalysisByPhone.set(phoneNumber, { result, timestamp: Date.now(), awaitingQuizAnswer: false });
 }
+
+function setAwaitingQuizAnswer(phoneNumber, value) {
+  const cached = lastAnalysisByPhone.get(phoneNumber);
+  if (cached) {
+    cached.awaitingQuizAnswer = value;
+  }
+}
+
+const QUIZ_ANSWER_LETTERS = ['a', 'b', 'c', 'd'];
 
 // Meta appelle cette route une seule fois, au moment où on enregistre l'URL du
 // webhook dans la console développeur, pour vérifier qu'on en est bien propriétaire.
@@ -82,10 +95,38 @@ router.post('/whatsapp', async (req, res) => {
     return;
   }
 
+  const normalized = text.trim().toLowerCase();
+
   try {
-    if (text === '?') {
-      const cached = getCachedAnalysis(from);
-      await sendWhatsAppMessage(from, cached ? formatDetailReply(cached) : formatNoRecentAnalysisReply());
+    if (normalized === '?') {
+      const entry = getCachedEntry(from);
+      await sendWhatsAppMessage(
+        from,
+        entry ? formatDetailReply(entry.result) : formatNoRecentAnalysisReply()
+      );
+      res.sendStatus(200);
+      return;
+    }
+
+    if (normalized === 'quiz') {
+      const entry = getCachedEntry(from);
+      if (entry?.result?.quiz) {
+        setAwaitingQuizAnswer(from, true);
+        await sendWhatsAppMessage(from, formatQuizQuestion(entry.result.quiz));
+      } else {
+        await sendWhatsAppMessage(from, formatNoQuizAvailable());
+      }
+      res.sendStatus(200);
+      return;
+    }
+
+    // Une lettre seule (a/b/c/d) n'est traitée comme réponse au quiz que si on est
+    // effectivement en attente d'une réponse — sinon un vrai message d'un mot comme
+    // "a" serait mal interprété.
+    const entry = getCachedEntry(from);
+    if (entry?.awaitingQuizAnswer && entry.result?.quiz && QUIZ_ANSWER_LETTERS.includes(normalized)) {
+      setAwaitingQuizAnswer(from, false);
+      await sendWhatsAppMessage(from, formatQuizFeedback(normalized, entry.result.quiz));
       res.sendStatus(200);
       return;
     }

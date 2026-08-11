@@ -3,33 +3,49 @@
 MVP pour l'UNESCO Youth Hackathon 2026 — "Play Your Part". Un utilisateur transfère
 un message suspect au bot sur WhatsApp ; le bot vérifie d'abord une base locale de
 hoax connus, sinon interroge Claude, et répond avec un score de fiabilité, 1-2
-techniques de manipulation détectées et une micro-leçon. Répondre "?" à une analyse
-donne un détail plus long (mis en cache en mémoire, pas persisté).
+techniques de manipulation détectées et une micro-leçon.
+
+**Philosophie du projet** : on ne demande pas à l'utilisateur de nous faire
+confiance, on l'aide à devenir capable de vérifier lui-même. D'où deux choix
+délibérés : jamais de simple vrai/faux (4 niveaux nuancés, voir plus bas), et un
+mini-quiz optionnel pour s'entraîner à repérer seul ce type de manipulation.
+
+- Score sur 4 niveaux (jamais de vrai/faux binaire, jamais de pourcentage de
+  confiance inventé) : 🟢 Fiable · 🟡 À vérifier · 🔴 Désinformation probable ·
+  🚨 Arnaque probable
+- Pour 🔴/🚨 : consignes de sécurité concrètes ajoutées à la réponse (ne pas
+  cliquer, ne pas transférer...)
+- Jamais de fausse source citée — le détail ("?") propose toujours une méthode de
+  vérification générique que l'utilisateur peut appliquer lui-même
+- Répondre `"?"` donne le détail de l'analyse ; répondre `"quiz"` lance un
+  mini-test à choix multiples sur le signal détecté (état en cache mémoire, pas
+  persisté)
 
 Détail du projet : voir [cahier_des_charges_bot_whatsapp_mil.md](cahier_des_charges_bot_whatsapp_mil.md).
 
 ## État de vérification
 
 Le projet est passé de Twilio à WhatsApp Cloud API (Meta) — création de compte
-Twilio bloquée par un souci de vérification téléphone. Testé en exécution le
-10/08/2026 avec le nouveau code Meta : `/health`, la poignée de main webhook `GET`,
-le parsing du payload JSON entrant, le matching sur la base de hoax locaux et
-l'option `"?"` fonctionnent comme attendu.
+Twilio bloquée par un souci de vérification téléphone. Un vrai numéro WhatsApp
+Business de production a été enregistré (pas le numéro de test partagé, qui
+imposait une liste de destinataires autorisés). **Testé de bout en bout le
+11/08/2026 avec un vrai message WhatsApp entrant et sortant, déployé sur Render :
+ça fonctionne.**
 
-**Résolu** : une erreur `Object with ID '...' does not exist` bloquait tout envoi —
-c'était une typo de transcription dans `WHATSAPP_PHONE_NUMBER_ID` (deux chiffres
-inversés). Corrigé et re-testé : le fallback Claude fonctionne (testé avec une
-vraie clé `ANTHROPIC_API_KEY`), et l'envoi Graph API atteint maintenant l'étape
-finale attendue.
+Déployé sur [Render](https://ulwis.onrender.com) (free tier). Un workflow GitHub
+Actions ([.github/workflows/keep-alive.yml](.github/workflows/keep-alive.yml))
+ping `/health` toutes les 10 min pour limiter la mise en veille du free tier
+pendant la démo — pas une garantie à 100% (GitHub peut retarder les crons), donc
+prévoir quand même un ping manuel juste avant une démo live importante.
 
-**Point non résolu — bloque la démo live** : l'envoi échoue avec
-`(#131030) Recipient phone number not in allowed list`. C'est exactement le
-blocage rencontré plus tôt en essayant d'ajouter un numéro destinataire de test
-(y compris le numéro personnel de l'équipe) dans la console Meta — donc pas un
-bug du code, mais un compte/numéro de test à débloquer côté Meta avant le 16 août.
-Sans un destinataire autorisé, aucun message ne peut être livré, en démo comme en
-usage réel. Prévoir la vidéo de démo en filet de sécurité (section 9 du cahier des
-charges) si ce n'est pas résolu à temps.
+⚠️ Le jeton d'accès Meta temporaire expire au bout de quelques heures — à
+régénérer (Meta for Developers → WhatsApp → API Setup → "Créer un nouveau token
+d'accès") et remettre à jour dans les variables d'environnement Render avant
+toute démo, sauf si un jeton System User permanent a été mis en place entre-temps.
+
+Le nouveau schéma 4-niveaux + actions + quiz (voir plus bas) a été testé en local
+(matching hoax + formatage) et via un vrai appel Claude — aucune erreur de
+validation, format conforme.
 
 ## Installation
 
@@ -123,7 +139,24 @@ $body = @{ entry = @(@{ changes = @(@{ value = @{ messages = @(@{ from = "336000
 Invoke-RestMethod -Uri "http://localhost:3000/whatsapp" -Method Post -Body $body -ContentType "application/json"
 ```
 
-### 4. Vérification du webhook (poignée de main Meta)
+### 4. Mini-quiz
+
+Avec le **même** numéro `from` que le test 1 (score `arnaque`, qui a un quiz),
+envoie `quiz` :
+
+```powershell
+$body = @{ entry = @(@{ changes = @(@{ value = @{ messages = @(@{ from = "33600000001"; type = "text"; text = @{ body = "quiz" } }) } }) }) } | ConvertTo-Json -Depth 10
+Invoke-RestMethod -Uri "http://localhost:3000/whatsapp" -Method Post -Body $body -ContentType "application/json"
+```
+
+Puis réponds avec une lettre (`a`, `b`, `c` ou `d`) depuis le même numéro pour voir le feedback :
+
+```powershell
+$body = @{ entry = @(@{ changes = @(@{ value = @{ messages = @(@{ from = "33600000001"; type = "text"; text = @{ body = "a" } }) } }) }) } | ConvertTo-Json -Depth 10
+Invoke-RestMethod -Uri "http://localhost:3000/whatsapp" -Method Post -Body $body -ContentType "application/json"
+```
+
+### 5. Vérification du webhook (poignée de main Meta)
 
 ```powershell
 Invoke-RestMethod -Uri "http://localhost:3000/whatsapp?hub.mode=subscribe&hub.verify_token=TA_VALEUR_DE_WHATSAPP_VERIFY_TOKEN&hub.challenge=12345"
@@ -153,8 +186,17 @@ fonctionne normalement sans ce problème d'échappement.
 
 [data/hoax-locaux.json](data/hoax-locaux.json) contient actuellement 3 exemples
 **placeholder** explicitement marqués `"placeholder": true` — à remplacer par les
-15-20 hoax réels collectés par l'équipe. Chaque entrée : `keywords` (mots-clés pour
-le matching), `score`, `techniques`, `lecon`, `detail`.
+15-20 hoax réels collectés par l'équipe. Chaque entrée :
+
+| Champ | Description |
+|---|---|
+| `keywords` | Mots-clés pour le matching (voir [src/analyzer.js](src/analyzer.js)) |
+| `score` | `vert` \| `orange` \| `rouge` \| `arnaque` |
+| `techniques` | 0 à 2 techniques de manipulation |
+| `lecon` | Une phrase courte et réutilisable |
+| `detail` | 2-4 phrases, affichées sur `"?"` — jamais de fausse source précise, toujours une méthode de vérification générique |
+| `actions` | Consignes de sécurité courtes, uniquement pour `rouge`/`arnaque` (liste vide sinon) |
+| `quiz` | `{ question, options: [4], correctIndex, explanation }` — mini-test affiché sur `"quiz"` |
 
 ## Confidentialité
 
