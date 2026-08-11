@@ -68,7 +68,7 @@ Remplis `.env` avec tes propres valeurs (voir section suivante).
 | `ANTHROPIC_API_KEY` | Oui | Clé API Claude — https://console.anthropic.com/ |
 | `CLAUDE_MODEL` | Non (défaut : `claude-haiku-4-5-20251001`) | Modèle utilisé pour l'analyse |
 | `WHATSAPP_PHONE_NUMBER_ID` | Oui (pour l'envoi réel) | Meta for Developers → ton app → WhatsApp → API Setup |
-| `WHATSAPP_TOKEN` | Oui (pour l'envoi réel) | Jeton d'accès. Le jeton temporaire expire au bout de ~24h — à régénérer avant la démo, ou remplacer par un jeton System User permanent |
+| `WHATSAPP_TOKEN` | Oui (pour l'envoi réel) | Jeton d'accès System User (n'expire jamais — voir "Token WhatsApp permanent" plus bas). Ne jamais utiliser le jeton temporaire par défaut de l'API Setup (~1-24h). |
 | `WHATSAPP_VERIFY_TOKEN` | Oui (pour la vérification webhook) | Chaîne que tu inventes, à renseigner aussi côté Meta (WhatsApp → Configuration → Webhook) |
 | `PORT` | Non (défaut : `3000`) | Port du serveur local |
 
@@ -186,6 +186,57 @@ fonctionne normalement sans ce problème d'échappement.
    - Verify token : la même valeur que `WHATSAPP_VERIFY_TOKEN` dans `.env`
    - Abonne le champ `messages`
 5. Transfère un message suspect au numéro de test depuis un des numéros WhatsApp ajoutés à l'étape 2.
+
+## Token WhatsApp permanent (à faire une seule fois)
+
+Le jeton généré depuis "API Setup" est **temporaire** (~1-24h) — largement insuffisant
+entre deux sessions de travail. Solution durable : un jeton **System User** avec
+expiration "Jamais", à générer une seule fois pour tout le projet.
+
+1. Sur [business.facebook.com/settings/system-users](https://business.facebook.com/settings/system-users)
+   (remplace par ton `business_id` dans l'URL si besoin), clique **Ajouter** → nom
+   au choix, sans trait d'union dans le nom (⚠️ Meta les refuse), rôle **Employee**
+   suffit.
+2. Sur la fiche du system user créé, **Affecter des éléments** :
+   - Type **Applications** → sélectionne ton app → active "Développer l'app"
+   - Type **Comptes WhatsApp** → sélectionne ton/tes compte(s) WABA → active
+     "Gérer les numéros de téléphone et les modèles de messages" + "Messages"
+3. **Générer un token** → sélectionne l'app → expiration **"Jamais"** → coche
+   `whatsapp_business_management` + `whatsapp_business_messaging` → génère.
+4. Utilise ce token comme `WHATSAPP_TOKEN` (local + Render). Vérifiable avec :
+   ```bash
+   curl "https://graph.facebook.com/v21.0/debug_token?input_token=TON_TOKEN&access_token=TON_TOKEN"
+   ```
+   `"expires_at":0` confirme qu'il n'expire jamais.
+
+## Photo de profil et nom affiché
+
+Changer la photo de profil WhatsApp Business demande un mécanisme d'upload différent
+de l'envoi de médias classique (session d'upload resumable au niveau de l'app, pas
+`/media`) :
+
+```bash
+# 1. Ouvrir une session d'upload
+curl -X POST "https://graph.facebook.com/v21.0/{APP_ID}/uploads?file_length={TAILLE_OCTETS}&file_type=image/png" \
+  -H "Authorization: Bearer {TOKEN}"
+# → renvoie {"id": "upload:XXXX"}
+
+# 2. Envoyer les octets du fichier à cette session (Authorization: OAuth, pas Bearer)
+curl -X POST "https://graph.facebook.com/v21.0/upload:XXXX" \
+  -H "Authorization: OAuth {TOKEN}" -H "file_offset: 0" \
+  --data-binary "@logo.png"
+# → renvoie {"h": "..."} (le handle, différent d'un ID de média classique)
+
+# 3. Appliquer le handle comme photo de profil
+curl -X POST "https://graph.facebook.com/v21.0/{PHONE_NUMBER_ID}/whatsapp_business_profile" \
+  -H "Authorization: Bearer {TOKEN}" -H "Content-Type: application/json" \
+  -d '{"messaging_product":"whatsapp","profile_picture_handle":"LE_HANDLE"}'
+```
+
+Le **nom affiché** ("ULWIS") a été fixé au moment de l'enregistrement du numéro de
+production (Étape 2 de l'assistant Meta) — le modifier après coup passe par une
+révision manuelle côté Meta (délai variable), donc pas retouché volontairement si
+proche de la deadline.
 
 ## Base de hoax locaux
 
