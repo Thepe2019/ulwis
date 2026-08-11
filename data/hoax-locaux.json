@@ -1,14 +1,13 @@
 {
-  "_comment": "PLACEHOLDER — ces 3 entrées sont des exemples fictifs pour valider le format. À remplacer par les 15-20 hoax réels collectés par l'équipe (voir cahier des charges, section 8). Chaque entrée doit être remplacée ou complétée avant la démo. Champs requis : id, keywords, score (vert|orange|rouge|arnaque), techniques, lecon, detail, actions (vide si vert/orange), quiz (question/options[4]/correctIndex/explanation).",
+  "_comment": "Base de hoax/arnaques adaptés au contexte béninois. Les entrées cnin-* et benincheck-* sont ancrées sur des alertes réellement vérifiées (CNIN — Centre National d'Investigations Numériques du Bénin, www.cnin.bj ; Bénin Check, benincheck.org) — voir le champ 'detail' de chaque entrée pour la source. Les entrées generique-* et les 3 premières (eau-chaude-citron, whatsapp-payant, iphone-gagne) sont des patterns très documentés et répandus en Afrique de l'Ouest, non attribués à une alerte précise. À enrichir avec des exemples directement collectés auprès de l'entourage pour renforcer l'argument 'local et réel' du pitch. Champs requis par entrée : id, keywords, score (vert|orange|rouge|arnaque), techniques, lecon, detail, actions (vide si vert/orange), quiz (question/options[4]/correctIndex/explanation).",
   "hoaxes": [
     {
-      "id": "placeholder-001",
-      "placeholder": true,
+      "id": "eau-chaude-citron",
       "keywords": ["eau chaude citron", "guérit le cancer", "médecins cachent"],
       "score": "rouge",
       "techniques": ["Fausse promesse miracle", "Appel à la méfiance envers les institutions"],
       "lecon": "Une solution présentée comme miracle et cachée par « les médecins » est presque toujours un signal d'alerte.",
-      "detail": "Ce message reprend un schéma classique de désinformation santé : une astuce simple présentée comme un remède universel, accompagnée de l'idée que des professionnels la « cacheraient ». Aucune source scientifique sérieuse n'est citée. Avant de croire ou de transférer ce type de message, cherche si des organismes de santé reconnus (OMS, ministère de la santé) en parlent.",
+      "detail": "Ce message reprend un schéma classique de désinformation santé, répandu dans toute l'Afrique francophone : une astuce simple présentée comme un remède universel, accompagnée de l'idée que des professionnels la « cacheraient ». Aucune source scientifique sérieuse n'est citée. Avant de croire ou de transférer ce type de message, cherche si des organismes de santé reconnus (OMS, ministère de la Santé du Bénin) en parlent.",
       "actions": [
         "Ne suis pas ce conseil sans avis médical.",
         "Ne transfère pas sans vérifier auprès d'une source de santé reconnue."
@@ -26,13 +25,12 @@
       }
     },
     {
-      "id": "placeholder-002",
-      "placeholder": true,
+      "id": "whatsapp-payant",
       "keywords": ["whatsapp va devenir payant", "transférez ce message", "10 amis"],
       "score": "rouge",
       "techniques": ["Fausse urgence", "Chaîne de transfert auto-entretenue"],
       "lecon": "Aucune application ne devient payante parce qu'un message circule — c'est un classique des chaînes virales sans source.",
-      "detail": "Ce canular existe sous des formes similaires depuis des années (Facebook, WhatsApp, etc.). Il exploite la peur de perdre un service gratuit pour inciter au transfert massif, ce qui lui donne une apparence de crédibilité par répétition. Une vraie annonce de WhatsApp passerait par une notification officielle dans l'app, jamais par un message à faire suivre.",
+      "detail": "Ce canular existe sous des formes similaires depuis des années dans le monde entier. Il exploite la peur de perdre un service gratuit pour inciter au transfert massif, ce qui lui donne une apparence de crédibilité par répétition. Une vraie annonce de WhatsApp passerait par une notification officielle dans l'app, jamais par un message à faire suivre.",
       "actions": [
         "Ne transfère pas ce message.",
         "Vérifie directement dans les paramètres officiels de l'app en cas de doute."
@@ -50,8 +48,7 @@
       }
     },
     {
-      "id": "placeholder-003",
-      "placeholder": true,
+      "id": "iphone-gagne",
       "keywords": ["gagné un iphone", "cliquez ici pour réclamer", "offre limitée 24h"],
       "score": "arnaque",
       "techniques": ["Appât au gain", "Urgence artificielle"],
@@ -72,6 +69,460 @@
         ],
         "correctIndex": 0,
         "explanation": "La combinaison gain surprise + urgence + lien à cliquer est la signature classique d'une tentative de phishing : elle pousse à agir avant de réfléchir."
+      }
+    },
+    {
+      "id": "cnin-001-subvention-talon",
+      "keywords": ["subvention du fonds de développement", "président patrice talon", "85 000 fcfa", "benin-grant"],
+      "score": "arnaque",
+      "techniques": ["Usurpation d'autorité", "Appât au gain"],
+      "lecon": "Un lien qui promet de l'argent au nom du président en échange de quelques clics est une arnaque de phishing classique.",
+      "detail": "Ce message usurpe l'identité du Président Patrice Talon pour promettre une subvention immédiate de 85 000 FCFA contre un clic sur un lien externe. Il a été signalé comme frauduleux par le CNIN (Centre National d'Investigations Numériques du Bénin). Aucun programme d'aide gouvernemental ne fonctionne par lien WhatsApp non officiel — les aides publiques passent par des canaux administratifs identifiables (mairie, ministère, site gouv.bj).",
+      "actions": [
+        "Ne clique pas sur le lien.",
+        "Ne renseigne aucune information personnelle sur le site.",
+        "Ne transfère pas ce message."
+      ],
+      "quiz": {
+        "question": "Un message WhatsApp promet 85 000 FCFA du Président contre un clic sur un lien. Qu'est-ce qui doit t'alerter ?",
+        "options": [
+          "Le message mentionne le nom du président",
+          "Une aide financière officielle qui ne passe que par un lien WhatsApp externe",
+          "Le message est écrit en français",
+          "Le message parle d'argent"
+        ],
+        "correctIndex": 1,
+        "explanation": "Les vraies aides publiques ne se distribuent jamais via un simple lien WhatsApp non officiel — c'est le signal d'alerte le plus fiable ici."
+      }
+    },
+    {
+      "id": "cnin-002-crypto-ministere",
+      "keywords": ["opportunité crypto", "ministère de l'économie et des finances", "investissement garanti"],
+      "score": "arnaque",
+      "techniques": ["Usurpation d'autorité", "Fausse promesse de gain"],
+      "lecon": "Un investissement « garanti » présenté au nom d'un ministère est presque toujours une arnaque financière.",
+      "detail": "Ce document usurpe l'identité du Ministère de l'Économie et des Finances du Bénin pour promouvoir une fausse opportunité d'investissement en cryptomonnaie. Le CNIN a publiquement alerté sur cette tentative d'escroquerie. Aucun ministère ne sollicite d'investissement privé par message viral — vérifie toute annonce financière officielle uniquement sur le site gouvernemental officiel (gouv.bj).",
+      "actions": [
+        "Ne clique sur aucun lien d'investissement.",
+        "Ne verse aucun montant.",
+        "Signale le message au CNIN (plaintes@cnin.bj)."
+      ],
+      "quiz": {
+        "question": "Un document promet un investissement crypto « garanti », au nom d'un ministère. Que faire ?",
+        "options": [
+          "Investir rapidement avant la fin de l'offre",
+          "Vérifier l'information uniquement sur le site officiel du gouvernement",
+          "Transférer le document à ses proches pour les prévenir",
+          "Répondre au message pour poser des questions"
+        ],
+        "correctIndex": 1,
+        "explanation": "Aucun investissement n'est jamais « garanti », et les vraies annonces ministérielles ne passent pas par des messages viraux — seul le site officiel fait foi."
+      }
+    },
+    {
+      "id": "cnin-003-multiplication-argent",
+      "keywords": ["multiplication d'argent", "envoyez et recevez le double", "investissement rapide rentable"],
+      "score": "arnaque",
+      "techniques": ["Appât au gain", "Fausse preuve sociale"],
+      "lecon": "Aucun système légitime ne peut « multiplier » ton argent en quelques heures — c'est toujours une arnaque pyramidale.",
+      "detail": "Ce type de message promet de multiplier une somme d'argent envoyée à un numéro ou un compte, souvent avec de faux témoignages de gains. Le CNIN alerte régulièrement sur ce schéma, très répandu sur les réseaux sociaux et messageries privées au Bénin. Aucun mécanisme financier légal ne peut garantir un doublement rapide de fonds : c'est mathématiquement un système pyramidal, où seuls les tout premiers participants gagnent aux dépens des suivants.",
+      "actions": [
+        "N'envoie aucun montant.",
+        "Ne transfère pas ce message.",
+        "Signale le compte à l'origine du message."
+      ],
+      "quiz": {
+        "question": "Un message promet de doubler toute somme envoyée en 24h. Quel est le vrai mécanisme derrière ce type d'arnaque ?",
+        "options": [
+          "Un placement bancaire à haut rendement",
+          "Un système pyramidal où seuls les premiers arrivants gagnent aux dépens des suivants",
+          "Une erreur de calcul en ta faveur",
+          "Une promotion limitée dans le temps"
+        ],
+        "correctIndex": 1,
+        "explanation": "Aucun système ne crée de l'argent : la « multiplication » vient uniquement de l'argent des nouvelles victimes, jusqu'à ce que le système s'effondre."
+      }
+    },
+    {
+      "id": "cnin-004-faux-agent-mobile-money",
+      "keywords": ["agent mtn", "agent moov", "code de retrait", "erreur de transfert"],
+      "score": "arnaque",
+      "techniques": ["Fausse urgence", "Ingénierie sociale"],
+      "lecon": "Un vrai agent mobile money ne te demande jamais ton code secret, même pour « annuler une erreur ».",
+      "detail": "Cette arnaque repose sur un faux appel ou message se présentant comme un agent MTN ou Moov Africa, prétextant une erreur de transfert pour te pousser à communiquer ton code secret ou à effectuer un retrait. Le CNIN alerte régulièrement sur ce type d'escroquerie au Bénin. Les vrais opérateurs ne demandent jamais de code confidentiel par téléphone ou message — en cas de doute, contacte le service client officiel via le numéro imprimé sur ta carte SIM ou le site officiel de l'opérateur.",
+      "actions": [
+        "Ne communique jamais ton code secret.",
+        "Ne réponds pas au message.",
+        "Contacte le service client officiel de ton opérateur si tu as un doute."
+      ],
+      "quiz": {
+        "question": "Quelqu'un t'appelle en se présentant comme agent MTN/Moov, disant avoir fait une erreur de transfert et te demande ton code. Que fais-tu ?",
+        "options": [
+          "Tu donnes le code pour l'aider à corriger l'erreur",
+          "Tu raccroches et contactes le service client officiel toi-même",
+          "Tu retires l'argent comme demandé",
+          "Tu transmets le code par SMS pour aller plus vite"
+        ],
+        "correctIndex": 1,
+        "explanation": "Aucun agent légitime ne demande un code secret par téléphone — c'est toujours toi qui dois recontacter le service client via un canal officiel."
+      }
+    },
+    {
+      "id": "cnin-005-piratage-whatsapp-otp",
+      "keywords": ["code de vérification whatsapp", "code à 6 chiffres", "je t'ai envoyé le code par erreur"],
+      "score": "arnaque",
+      "techniques": ["Ingénierie sociale", "Fausse urgence"],
+      "lecon": "Ton code de vérification WhatsApp ne doit jamais être partagé, même avec un proche qui te le demande.",
+      "detail": "Cette arnaque consiste à te faire recevoir un vrai code de vérification WhatsApp (généré en tentant de pirater ton compte), puis à te le faire réclamer sous un faux prétexte (« je te l'ai envoyé par erreur »). Le CNIN a alerté sur une vague de piratages de comptes WhatsApp au Bénin en 2026 utilisant cette méthode. Un code de vérification n'est légitime que si TU l'as toi-même demandé en tentant de te connecter — sinon, ignore-le et active la vérification en deux étapes dans les paramètres WhatsApp.",
+      "actions": [
+        "Ne partage jamais ton code de vérification.",
+        "Active la vérification en deux étapes dans WhatsApp.",
+        "Préviens le contact qui te l'a demandé : son compte est peut-être piraté."
+      ],
+      "quiz": {
+        "question": "Tu reçois un code WhatsApp à 6 chiffres sans l'avoir demandé, puis un contact te demande de le lui transmettre. Que fais-tu ?",
+        "options": [
+          "Tu le transmets, ton contact en a sûrement besoin",
+          "Tu ne le partages jamais et tu actives la vérification en deux étapes",
+          "Tu le publies pour vérifier s'il est valide",
+          "Tu réponds au contact pour comprendre la situation"
+        ],
+        "correctIndex": 1,
+        "explanation": "Un code que tu n'as pas toi-même demandé signifie que quelqu'un essaie d'accéder à ton compte — ne le partage jamais, quelle que soit l'histoire racontée."
+      }
+    },
+    {
+      "id": "cnin-006-usurpation-unicef",
+      "keywords": ["unicef bénin", "bourse unicef", "programme d'aide unicef"],
+      "score": "arnaque",
+      "techniques": ["Usurpation d'autorité"],
+      "lecon": "Une organisation internationale ne distribue jamais d'aide via un message WhatsApp non officiel.",
+      "detail": "Ce message usurpe l'identité de l'UNICEF Bénin pour proposer une fausse aide ou bourse, généralement contre des frais ou des données personnelles. UNICEF Bénin a publiquement dénoncé cette usurpation. Les vraies communications d'organisations internationales passent uniquement par leurs canaux officiels (site .org, comptes vérifiés) — jamais par un message WhatsApp viral demandant une action urgente.",
+      "actions": [
+        "Ne clique sur aucun lien.",
+        "Ne communique aucune donnée personnelle.",
+        "Vérifie toute annonce sur le site officiel unicef.org/benin."
+      ],
+      "quiz": {
+        "question": "Un message prétend venir de l'UNICEF et propose une aide financière via WhatsApp. Comment vérifier si c'est légitime ?",
+        "options": [
+          "En répondant directement au message",
+          "En consultant le site officiel unicef.org",
+          "En transférant le message à des amis pour avoir leur avis",
+          "En cliquant sur le lien fourni pour voir où il mène"
+        ],
+        "correctIndex": 1,
+        "explanation": "Une organisation internationale légitime communique toujours via son site officiel vérifiable — jamais uniquement via un message WhatsApp transféré."
+      }
+    },
+    {
+      "id": "benincheck-001-faux-recrutement",
+      "keywords": ["recrutement en cours", "envoyez votre cv et vos frais", "supermarché erevan"],
+      "score": "arnaque",
+      "techniques": ["Fausse offre d'emploi", "Appât au gain"],
+      "lecon": "Une offre d'emploi qui demande de l'argent pour « traiter ton dossier » est une arnaque, pas un recrutement.",
+      "detail": "Ce type de message annonce un recrutement massif dans une entreprise connue qui n'a en réalité lancé aucune campagne de recrutement — Bénin Check a démenti plusieurs cas similaires (ex : un supermarché de la place). Une vraie offre d'emploi ne demande jamais de paiement au candidat, à aucune étape. Vérifie toute offre directement sur le site ou la page officielle de l'entreprise mentionnée.",
+      "actions": [
+        "Ne verse aucun frais de dossier.",
+        "Ne communique pas tes documents d'identité à un contact non vérifié.",
+        "Vérifie l'offre sur le site officiel de l'entreprise."
+      ],
+      "quiz": {
+        "question": "Une offre d'emploi virale demande de payer des « frais de dossier » avant l'entretien. Que penser de cette offre ?",
+        "options": [
+          "C'est normal pour les grandes entreprises",
+          "C'est un signal d'arnaque quasi certain : un vrai employeur ne fait jamais payer un candidat",
+          "Il faut payer rapidement pour ne pas rater sa chance",
+          "C'est acceptable si le montant est petit"
+        ],
+        "correctIndex": 1,
+        "explanation": "Aucune entreprise légitime ne facture un candidat pour recruter — c'est l'employeur qui paie, jamais l'inverse."
+      }
+    },
+    {
+      "id": "benincheck-002-images-militaires",
+      "keywords": ["avion français", "armée malienne a abattu", "drone abattu"],
+      "score": "rouge",
+      "techniques": ["Image sortie de son contexte", "Fausse urgence"],
+      "lecon": "Une image ou vidéo choc partagée sans source vérifiable est souvent recyclée d'un tout autre contexte ou d'un tout autre pays.",
+      "detail": "Des images présentées comme des preuves d'incidents militaires récents (avions, drones abattus) circulent régulièrement sans lien réel avec les événements qu'elles prétendent illustrer — Bénin Check a documenté plusieurs cas de ce type. Avant de croire ou transférer ce genre de contenu, cherche si des médias reconnus et indépendants relaient la même image avec la même explication.",
+      "actions": [
+        "Ne transfère pas l'image sans vérification.",
+        "Cherche la source originale avant de croire le contexte donné."
+      ],
+      "quiz": {
+        "question": "Une image choc de matériel militaire détruit circule avec une légende alarmante. Quel réflexe avoir ?",
+        "options": [
+          "La transférer immédiatement pour informer ses proches",
+          "Chercher si des médias reconnus relaient la même image avec la même explication",
+          "La croire car l'image semble réelle",
+          "Ignorer complètement sans vérifier"
+        ],
+        "correctIndex": 1,
+        "explanation": "Une image authentique mais sortie de son contexte reste trompeuse — la vérification passe par le recoupement avec des sources fiables, pas par l'apparence de l'image."
+      }
+    },
+    {
+      "id": "benincheck-003-moquerie-aide-francaise",
+      "keywords": ["la france a donné", "apprendre à faire caca", "euros à des béninois"],
+      "score": "rouge",
+      "techniques": ["Détournement satirique pris au sérieux", "Appel à l'indignation"],
+      "lecon": "Un chiffre absurde présenté comme une « vraie » info officielle vise surtout à provoquer une indignation immédiate, avant toute vérification.",
+      "detail": "Ce message reprend un montage moqueur (parfois satirique à l'origine) présenté comme une info sérieuse, pour créer un choc et une indignation immédiate. Bénin Check a démenti cette affirmation précise sur un prétendu don français. Un chiffre ou une citation qui semble délibérément absurde ou humiliant mérite une vérification avant d'être partagé, même par indignation légitime.",
+      "actions": [
+        "Ne transfère pas sans vérifier la source.",
+        "Cherche si des médias reconnus confirment ce chiffre."
+      ],
+      "quiz": {
+        "question": "Un message annonce un don international à un usage absurde et humiliant. Quel est le piège le plus courant ?",
+        "options": [
+          "Le message est toujours vrai s'il choque",
+          "Il vise à provoquer une indignation immédiate qui pousse au partage avant vérification",
+          "Il faut le signaler aux autorités locales avant tout",
+          "Ce type de message n'existe jamais réellement"
+        ],
+        "correctIndex": 1,
+        "explanation": "Plus un contenu provoque une réaction émotionnelle forte et immédiate, plus il mérite d'être vérifié avant d'être partagé — c'est souvent l'objectif recherché."
+      }
+    },
+    {
+      "id": "generique-001-fausse-coupure-electricite",
+      "keywords": ["sbee informe", "coupure générale eau et électricité", "partagez à tous vos contacts"],
+      "score": "orange",
+      "techniques": ["Fausse autorité", "Chaîne de transfert"],
+      "lecon": "Une annonce officielle de coupure générale passe par les canaux propres de la SBEE/SONEB, jamais par un simple message à faire suivre.",
+      "detail": "Ce message annonce une coupure générale d'eau ou d'électricité au nom de la SBEE ou de la SONEB, sans lien vers une source officielle, en demandant un partage massif. Les vraies communications des sociétés publiques sont publiées sur leurs pages officielles et médias partenaires, avec des dates précises et vérifiables. Vérifie directement sur la page Facebook ou le site officiel de la SBEE/SONEB avant de croire ou transférer ce type d'annonce.",
+      "actions": [],
+      "quiz": {
+        "question": "Un message annonce une coupure générale d'eau au nom de la SONEB, sans lien officiel, et demande à être partagé massivement. Que faire ?",
+        "options": [
+          "Le transférer immédiatement pour prévenir ses proches",
+          "Vérifier directement sur la page officielle de la SONEB avant d'y croire",
+          "Appeler tous ses voisins pour confirmer",
+          "Ignorer, ce genre de message n'existe jamais"
+        ],
+        "correctIndex": 1,
+        "explanation": "Une vraie annonce de service public est toujours vérifiable sur un canal officiel — la demande de partage massif sans source est un signal d'alerte classique."
+      }
+    },
+    {
+      "id": "generique-002-faux-numero-urgence",
+      "keywords": ["nouveau numéro d'urgence", "police secours", "en cas de problème appelez ce numéro"],
+      "score": "orange",
+      "techniques": ["Fausse autorité"],
+      "lecon": "Un numéro d'urgence qui circule uniquement par WhatsApp, sans confirmation officielle, doit être vérifié avant d'être utilisé ou diffusé.",
+      "detail": "Ce type de message propose un « nouveau » numéro d'urgence ou de police, parfois erroné ou frauduleux, sans provenir d'une source officielle. Les numéros d'urgence officiels au Bénin sont communiqués par les autorités via leurs canaux vérifiés (médias reconnus, sites gouvernementaux). Avant de sauvegarder ou diffuser un numéro d'urgence, vérifie-le sur le site officiel du gouvernement béninois (gouv.bj) ou auprès d'un média reconnu.",
+      "actions": [],
+      "quiz": {
+        "question": "Un message annonce un « nouveau numéro d'urgence » à sauvegarder, sans source officielle. Que faire avant de le diffuser ?",
+        "options": [
+          "Le diffuser tout de suite, un numéro d'urgence ne peut pas être faux",
+          "Le vérifier sur le site officiel du gouvernement ou auprès d'un média reconnu",
+          "Le composer immédiatement pour tester",
+          "L'ignorer sans jamais vérifier"
+        ],
+        "correctIndex": 1,
+        "explanation": "Un vrai numéro d'urgence est toujours publié par un canal officiel vérifiable — un numéro qui circule uniquement par chaîne WhatsApp mérite une vérification avant diffusion."
+      }
+    },
+    {
+      "id": "generique-003-loterie-cedeao",
+      "keywords": ["loterie cedeao", "vous avez été sélectionné", "numéro gagnant loto"],
+      "score": "arnaque",
+      "techniques": ["Appât au gain", "Urgence artificielle"],
+      "lecon": "Tu ne peux pas gagner une loterie à laquelle tu n'as jamais participé.",
+      "detail": "Ce message annonce un gain à une loterie régionale à laquelle le destinataire n'a jamais participé, avec une pression pour agir vite et fournir des informations personnelles ou payer des « frais de déblocage ». Aucune loterie légitime ne fonctionne ainsi : les gains réels ne nécessitent jamais de paiement préalable pour être débloqués. Vérifie l'existence de la loterie mentionnée sur un site officiel avant toute action.",
+      "actions": [
+        "Ne réponds pas au message.",
+        "Ne verse aucun « frais de déblocage ».",
+        "Ne communique aucune donnée personnelle."
+      ],
+      "quiz": {
+        "question": "Tu « gagnes » une loterie à laquelle tu n'as jamais participé, et on te demande de payer des frais pour débloquer le gain. Quel est le signal le plus clair d'arnaque ?",
+        "options": [
+          "Le montant du gain annoncé",
+          "Devoir payer pour recevoir un gain que tu n'as pas demandé",
+          "Le message est en français",
+          "Le message arrive par WhatsApp"
+        ],
+        "correctIndex": 1,
+        "explanation": "Un vrai gain ne nécessite jamais de paiement préalable — demander de l'argent pour « débloquer » un gain est la signature classique de l'arnaque à la loterie."
+      }
+    },
+    {
+      "id": "generique-004-recrutement-armee",
+      "keywords": ["recrutement armée béninoise", "frais de dossier militaire", "concours forces armées"],
+      "score": "arnaque",
+      "techniques": ["Usurpation d'autorité", "Appât au gain"],
+      "lecon": "Un recrutement dans l'armée ou la police ne demande jamais de frais informels pour « garantir » une place.",
+      "detail": "Ce message propose un recrutement dans les forces armées ou la police béninoise en échange d'un paiement informel pour « garantir » l'admission. Les vrais concours de recrutement militaire au Bénin sont annoncés officiellement, gratuits à l'inscription, et publiés sur les canaux du Ministère en charge de la Défense. Vérifie toute annonce de concours sur le site officiel du gouvernement avant de payer quoi que ce soit.",
+      "actions": [
+        "Ne verse aucun paiement.",
+        "Ne communique pas tes documents à un intermédiaire non officiel.",
+        "Vérifie l'annonce sur le site officiel du gouvernement."
+      ],
+      "quiz": {
+        "question": "Quelqu'un propose de « garantir » ton recrutement dans l'armée contre paiement. Que faire ?",
+        "options": [
+          "Payer rapidement pour sécuriser la place",
+          "Refuser : un vrai concours ne se « garantit » jamais contre paiement",
+          "Négocier le montant",
+          "Demander à un proche de payer à ta place"
+        ],
+        "correctIndex": 1,
+        "explanation": "Les concours de recrutement officiels sont gratuits et basés sur le mérite — toute promesse de place « garantie » contre paiement est une arnaque."
+      }
+    },
+    {
+      "id": "generique-005-bourse-etudes",
+      "keywords": ["bourse d'études à l'étranger", "frais de dossier bourse", "sélectionné pour étudier"],
+      "score": "arnaque",
+      "techniques": ["Appât au gain", "Urgence artificielle"],
+      "lecon": "Une bourse d'études qui demande de l'argent avant l'obtention n'est pas une vraie bourse.",
+      "detail": "Ce message annonce une bourse d'études à l'étranger, avec demande de frais de dossier ou de « garantie » avant tout traitement du dossier. Les vraies bourses (gouvernementales, universitaires, internationales) ne facturent jamais le candidat pour être sélectionné — c'est l'organisme qui finance, pas l'inverse. Vérifie toute offre de bourse sur le site officiel de l'ambassade ou de l'organisme mentionné.",
+      "actions": [
+        "Ne verse aucun frais avant vérification.",
+        "Vérifie l'offre sur le site officiel de l'ambassade ou de l'université.",
+        "Ne communique pas tes documents à un intermédiaire non vérifié."
+      ],
+      "quiz": {
+        "question": "Une « bourse d'études » demande de payer des frais de dossier avant de traiter ta candidature. Que penser de cette offre ?",
+        "options": [
+          "C'est une pratique normale pour les bourses internationales",
+          "C'est un signal d'alerte fort : une vraie bourse finance, elle ne facture pas le candidat",
+          "Il faut payer vite pour ne pas perdre sa place",
+          "Seul le montant compte pour juger si c'est fiable"
+        ],
+        "correctIndex": 1,
+        "explanation": "Le principe même d'une bourse est de financer les études du candidat — lui demander de l'argent avant contredit sa nature et trahit l'arnaque."
+      }
+    },
+    {
+      "id": "generique-006-phishing-bancaire",
+      "keywords": ["votre compte sera bloqué", "cliquez pour réactiver votre compte", "vérifiez vos informations bancaires"],
+      "score": "arnaque",
+      "techniques": ["Fausse urgence", "Ingénierie sociale"],
+      "lecon": "Ta banque ou ton opérateur mobile money ne te demande jamais tes identifiants complets par SMS ou WhatsApp.",
+      "detail": "Ce message imite une alerte de banque ou de service mobile money, prétextant un blocage imminent du compte pour pousser à cliquer sur un lien et saisir des identifiants. Aucune institution financière légitime ne demande la vérification complète d'un compte par un lien reçu par SMS ou WhatsApp. En cas de doute, contacte directement ta banque ou ton opérateur via leur numéro officiel, sans utiliser le lien reçu.",
+      "actions": [
+        "Ne clique pas sur le lien.",
+        "Ne saisis aucun identifiant ou code sur le site proposé.",
+        "Contacte ta banque via son numéro officiel en cas de doute."
+      ],
+      "quiz": {
+        "question": "Un SMS dit que ton compte va être bloqué sauf si tu cliques sur un lien pour « vérifier tes informations ». Que faire ?",
+        "options": [
+          "Cliquer immédiatement pour éviter le blocage",
+          "Ignorer le lien et contacter directement sa banque via son numéro officiel",
+          "Répondre au SMS pour demander plus de détails",
+          "Transférer le SMS à ses proches pour les prévenir du blocage"
+        ],
+        "correctIndex": 1,
+        "explanation": "Les institutions financières légitimes ne bloquent jamais un compte via un simple lien SMS non sollicité — c'est la signature classique du phishing bancaire."
+      }
+    },
+    {
+      "id": "generique-007-rumeur-politique",
+      "keywords": ["déclaration choc du ministre", "aurait déclaré selon nos sources", "scandale révélé"],
+      "score": "orange",
+      "techniques": ["Absence de source vérifiable", "Appel à l'indignation"],
+      "lecon": "Une citation politique « choc » sans source identifiable mérite d'être vérifiée avant d'être crue ou partagée.",
+      "detail": "Ce type de message attribue une déclaration choquante à une personnalité politique, sans citer de source vérifiable (média, date, contexte précis). Une vraie déclaration officielle est généralement reprise par plusieurs médias reconnus, avec date et contexte cohérents. Avant de croire ou transférer une citation politique virale, cherche si des médias béninois reconnus (radio, télévision, presse écrite établie) la confirment avec les mêmes détails.",
+      "actions": [],
+      "quiz": {
+        "question": "Un message attribue une déclaration choquante à un responsable politique, « selon nos sources », sans autre précision. Quel réflexe avoir ?",
+        "options": [
+          "La croire car elle est choquante donc probablement vraie",
+          "Chercher si des médias reconnus la confirment avec les mêmes détails",
+          "La partager immédiatement pour alerter ses proches",
+          "L'ignorer systématiquement sans vérifier"
+        ],
+        "correctIndex": 1,
+        "explanation": "Une citation politique réelle est presque toujours reprise par plusieurs médias reconnus avec des détails cohérents — l'absence de source vérifiable est le signal d'alerte principal."
+      }
+    },
+    {
+      "id": "generique-008-alerte-sanitaire",
+      "keywords": ["épidémie déclarée", "eau du robinet contaminée", "ne buvez plus l'eau"],
+      "score": "orange",
+      "techniques": ["Fausse urgence", "Absence de source officielle"],
+      "lecon": "Une alerte sanitaire réelle vient toujours du Ministère de la Santé ou de l'OMS, jamais d'un simple message anonyme viral.",
+      "detail": "Ce message annonce une urgence sanitaire (épidémie, contamination de l'eau) sans citer de source officielle identifiable, créant une inquiétude immédiate propice au partage massif. Les vraies alertes sanitaires au Bénin sont publiées par le Ministère de la Santé et relayées par les médias officiels, avec des consignes précises et vérifiables. Avant de croire ou transférer ce type d'alerte, vérifie sur le site du Ministère de la Santé béninois ou auprès de médias reconnus.",
+      "actions": [],
+      "quiz": {
+        "question": "Un message alarmant annonce une contamination de l'eau, sans source officielle citée. Que faire avant de le croire ?",
+        "options": [
+          "Le transférer immédiatement par précaution",
+          "Vérifier sur le site du Ministère de la Santé ou auprès de médias reconnus",
+          "Arrêter de boire l'eau sans vérifier davantage",
+          "Ignorer complètement, ce type d'alerte n'est jamais réel"
+        ],
+        "correctIndex": 1,
+        "explanation": "Une vraie alerte sanitaire est toujours confirmée par une autorité de santé identifiable — la panique immédiate sans source est le signe d'une fausse alerte."
+      }
+    },
+    {
+      "id": "generique-009-don-orange-mtn",
+      "keywords": ["orange vous offre", "crédit gratuit en cliquant", "recharge offerte à l'occasion"],
+      "score": "arnaque",
+      "techniques": ["Appât au gain", "Urgence artificielle"],
+      "lecon": "Un opérateur télécom n'offre jamais de crédit gratuit via un lien à cliquer en urgence.",
+      "detail": "Ce message prétend offrir du crédit téléphonique ou des giga gratuits de la part d'un opérateur (MTN, Moov, etc.) contre un clic sur un lien externe. Les vraies promotions des opérateurs sont accessibles directement depuis leur application officielle ou par code USSD, jamais via un lien externe reçu par WhatsApp. Vérifie toute offre promotionnelle uniquement via l'application ou le site officiel de ton opérateur.",
+      "actions": [
+        "Ne clique pas sur le lien.",
+        "Ne communique aucune information personnelle.",
+        "Vérifie les offres uniquement via l'app ou le site officiel de l'opérateur."
+      ],
+      "quiz": {
+        "question": "Un message promet un crédit téléphonique gratuit en cliquant sur un lien externe. Comment vérifier une vraie promotion opérateur ?",
+        "options": [
+          "En cliquant sur le lien fourni",
+          "Directement depuis l'application ou le site officiel de l'opérateur",
+          "En transférant le message à ses contacts",
+          "En répondant au message pour confirmer"
+        ],
+        "correctIndex": 1,
+        "explanation": "Les opérateurs télécom communiquent leurs vraies promotions via leurs canaux officiels (app, USSD, site) — jamais via un lien externe à cliquer en urgence."
+      }
+    },
+    {
+      "id": "generique-010-satire-urgence-partage",
+      "keywords": ["breaking news", "info exclusive vient de tomber", "partagez avant suppression"],
+      "score": "orange",
+      "techniques": ["Fausse urgence", "Absence de source"],
+      "lecon": "Une info « avant suppression » qui presse au partage immédiat cherche à contourner ta réflexion, pas à t'informer.",
+      "detail": "Ce type de message utilise un ton d'urgence extrême (« info exclusive », « partagez avant suppression ») pour pousser au partage réflexe avant toute vérification, souvent sans source identifiable ni date précise. Une vraie information importante reste disponible et vérifiable dans la durée sur des médias reconnus — elle n'a pas besoin d'être partagée « avant suppression ». Prends le temps de chercher la même information sur au moins un média reconnu avant de partager.",
+      "actions": [],
+      "quiz": {
+        "question": "Un message pousse à le partager « avant suppression », sans source claire. Que représente ce genre de formulation ?",
+        "options": [
+          "Une preuve que l'information est vraie et importante",
+          "Une technique pour pousser au partage avant toute vérification",
+          "Une consigne de sécurité légitime",
+          "Un signe que le message vient d'une source officielle"
+        ],
+        "correctIndex": 1,
+        "explanation": "La pression à partager « avant suppression » est une technique classique pour court-circuiter la réflexion — l'information réelle reste vérifiable dans la durée."
+      }
+    },
+    {
+      "id": "generique-011-video-ia-censure",
+      "keywords": ["vidéo choc", "on ne vous montre pas ça aux infos", "vidéo censurée"],
+      "score": "orange",
+      "techniques": ["Contenu potentiellement généré par IA", "Appel à la méfiance envers les médias"],
+      "lecon": "Une vidéo présentée comme « censurée par les médias » mérite une vérification avant d'être crue, surtout si elle semble trop parfaite ou choquante.",
+      "detail": "Ce type de message accompagne une vidéo ou une image en affirmant qu'elle serait volontairement cachée par les médias traditionnels, pour renforcer sa crédibilité par la théorie du complot. Avec la généralisation des outils d'IA générative, des vidéos ou images convaincantes mais fabriquées circulent de plus en plus. Avant de croire un contenu « exclusif » non repris ailleurs, cherche s'il existe une version de la même vidéo sur un média reconnu, avec le même contexte.",
+      "actions": [],
+      "quiz": {
+        "question": "Une vidéo choc circule avec la légende « les médias ne veulent pas vous montrer ça ». Quel réflexe adopter ?",
+        "options": [
+          "La croire car les médias cachent souvent des choses",
+          "Chercher si un média reconnu a publié la même vidéo avec le même contexte",
+          "La partager pour dénoncer la censure",
+          "Ignorer systématiquement toute vidéo virale"
+        ],
+        "correctIndex": 1,
+        "explanation": "L'accusation de « censure médiatique » est une technique rhétorique fréquente pour décourager la vérification — le recoupement avec des sources reconnues reste le réflexe le plus fiable, surtout à l'ère des vidéos générées par IA."
       }
     }
   ]

@@ -184,9 +184,14 @@ fonctionne normalement sans ce problème d'échappement.
 
 ## Base de hoax locaux
 
-[data/hoax-locaux.json](data/hoax-locaux.json) contient actuellement 3 exemples
-**placeholder** explicitement marqués `"placeholder": true` — à remplacer par les
-15-20 hoax réels collectés par l'équipe. Chaque entrée :
+[data/hoax-locaux.json](data/hoax-locaux.json) contient 23 entrées adaptées au
+contexte béninois : 9 ancrées sur des alertes réellement vérifiées (CNIN — Centre
+National d'Investigations Numériques du Bénin ; Bénin Check), 14 sur des patterns
+très documentés en Afrique de l'Ouest francophone. À enrichir avec des exemples
+directement collectés auprès de l'entourage (10-20 personnes, cf. cahier des
+charges) pour renforcer l'argument "collecte locale et réelle" du pitch — voir la
+source citée dans le `detail` de chaque entrée pour savoir laquelle est ancrée sur
+une alerte précise. Chaque entrée :
 
 | Champ | Description |
 |---|---|
