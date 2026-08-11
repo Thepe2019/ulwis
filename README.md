@@ -20,6 +20,11 @@ mini-quiz optionnel pour s'entraîner à repérer seul ce type de manipulation.
 - Répondre `"?"` donne le détail de l'analyse ; répondre `"quiz"` lance un
   mini-test à choix multiples sur le signal détecté (état en cache mémoire, pas
   persisté)
+- Les liens présents dans le message sont analysés par heuristiques structurelles
+  ([src/urlAnalyzer.js](src/urlAnalyzer.js) : extensions de domaine peu fiables,
+  raccourcisseurs d'URL, usurpation de marque, IP brute) — transmises à Claude
+  comme indices, jamais comme une vérification en temps réel du site (aucun appel
+  réseau externe)
 
 Détail du projet : voir [cahier_des_charges_bot_whatsapp_mil.md](cahier_des_charges_bot_whatsapp_mil.md).
 

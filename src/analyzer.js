@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const Anthropic = require('@anthropic-ai/sdk');
+const { formatUrlContextForPrompt } = require('./urlAnalyzer');
 
 const HOAX_DB_PATH = path.join(__dirname, '..', 'data', 'hoax-locaux.json');
 // Jamais de simple vrai/faux : "arnaque" est distinct de "rouge" (désinformation)
@@ -158,11 +159,14 @@ Règles strictes :
 2. Jamais de score chiffré ni de pourcentage de confiance — reste sur l'échelle vert/orange/rouge/arnaque.
 3. Pour rouge et arnaque uniquement : remplis "actions" avec des consignes de sécurité concrètes et courtes. Liste vide sinon.
 4. Génère toujours un mini-quiz à choix multiples qui aide l'utilisateur à s'entraîner à repérer seul ce type de signal — même pour un score vert (quiz sur un signal d'alerte général dans ce cas).
-5. Ton : jamais condescendant, jamais moralisateur, jamais alarmiste. L'utilisateur ne doit pas se sentir jugé s'il a cru au message. Philosophie du projet : on ne demande pas à l'utilisateur de nous faire confiance, on l'aide à devenir capable de vérifier lui-même.`;
+5. Ton : jamais condescendant, jamais moralisateur, jamais alarmiste. L'utilisateur ne doit pas se sentir jugé s'il a cru au message. Philosophie du projet : on ne demande pas à l'utilisateur de nous faire confiance, on l'aide à devenir capable de vérifier lui-même.
+6. Si une "Analyse heuristique automatique des liens" est fournie avec le message : ce sont des indices structurels détectés automatiquement (extension de domaine, raccourcisseur, usurpation de marque...), jamais une vérification réelle du contenu du site. Utilise-les comme UN signal parmi d'autres dans ton raisonnement, mais ne dis jamais avoir "visité", "vérifié" ou "consulté" le lien toi-même — tu n'en es pas capable.`;
 
 async function analyzeWithClaude(messageText) {
   const client = getAnthropicClient();
   const model = process.env.CLAUDE_MODEL || 'claude-haiku-4-5-20251001';
+
+  const urlContext = formatUrlContextForPrompt(messageText);
 
   const response = await client.messages.create({
     model,
@@ -173,7 +177,7 @@ async function analyzeWithClaude(messageText) {
     messages: [
       {
         role: 'user',
-        content: `Message à analyser :\n"""\n${messageText}\n"""`,
+        content: `Message à analyser :\n"""\n${messageText}\n"""${urlContext}`,
       },
     ],
   });
