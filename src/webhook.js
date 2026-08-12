@@ -1,7 +1,7 @@
 const express = require('express');
 const { analyzeMessage } = require('./analyzer');
 const { appendAnalysisLog } = require('./privacyLog');
-const { sendWhatsAppMessage } = require('./whatsappClient');
+const { sendWhatsAppMessage, markAsReadWithTypingIndicator } = require('./whatsappClient');
 const {
   formatShortReply,
   formatDetailReply,
@@ -75,6 +75,7 @@ function extractIncomingTextMessage(body) {
   return {
     from: message.from,
     text: (message.text?.body || '').trim(),
+    messageId: message.id,
   };
 }
 
@@ -88,11 +89,24 @@ router.post('/whatsapp', async (req, res) => {
     return;
   }
 
-  const { from, text } = incoming;
+  const { from, text, messageId } = incoming;
 
   if (!text) {
     await trySend(from, 'Transfère-moi le message que tu veux vérifier.', res);
     return;
+  }
+
+  // Best-effort : affiche "en train d'écrire..." pendant qu'on prépare la réponse.
+  // Ne doit jamais bloquer ni faire échouer le traitement du message si ça échoue.
+  if (messageId) {
+    try {
+      await markAsReadWithTypingIndicator(messageId);
+    } catch (typingError) {
+      console.error(
+        '[webhook] Indicateur de saisie non affiché (non bloquant) :',
+        typingError
+      );
+    }
   }
 
   const normalized = text.trim().toLowerCase();
